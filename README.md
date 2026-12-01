@@ -88,10 +88,11 @@ To try it, open the [live demo](https://device-financing-dashboard.streamlit.app
  
 <details>
 <summary><b>Deploying to Snowflake (about 30 minutes)</b></summary>
+
 1. **Load the data.** Run `sql/01_setup_and_load.sql` in a Snowsight worksheet, uploading `financing_data.csv` to `RAW_STAGE` before the `COPY INTO`. The reconciliation query should return 300,000 / 265,060 / 34,940.
 2. **Train and register the models.** Paste `model/train_register.py` into a Snowsight Notebook on `DASHBOARD_WH`, with `scikit-learn`, `snowflake-ml-python`, `pandas`, and `joblib` added under Packages. It writes 8 evidence tables, registers 3 models in the Model Registry, and saves a backup to `@MODEL_STAGE/default_models.joblib`. To retrain, change `MODEL_VERSION` to V2 first.
 3. **Match the scikit-learn version.** Put the result of `SELECT DISTINCT SKLEARN_VERSION FROM MODEL_INFO;` on the `scikit-learn=` line of `app/environment.yml`. A mismatch is the most common failure: the backup model will not load.
 4. **Deploy the app.** Run `cd app && snow streamlit deploy --replace`, or follow `sql/02_deploy_streamlit.sql` to deploy by hand.
 5. **Confirm the model source.** The bottom of the sidebar should read `Model · Snowflake Model Registry`. If it reads `Snowflake stage artifact`, the Registry call failed and the app is running on the backup: check Registry permissions and that `snowflake-ml-python` is listed in `environment.yml`.
+
 </details>
- 
